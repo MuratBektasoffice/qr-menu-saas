@@ -25,12 +25,20 @@ export default function App() {
     async function loadMenu() {
       setLoading(true);
       if (!businessId) { setMenu(demoMenu); setCategories(demoCategories); setDemoMode(true); setLoading(false); return; }
-      const [categoryResult, itemResult] = await Promise.all([
-        supabase.from("categories").select("*").eq("business_id", businessId).eq("is_active", true).order("sort_order", { ascending: true }),
-        supabase.from("menu_items").select("*").eq("business_id", businessId).eq("is_active", true).order("sort_order", { ascending: true }),
-      ]);
-      if (categoryResult.error || itemResult.error) { setError(categoryResult.error?.message || itemResult.error?.message || "Menü yüklenemedi."); setMenu(demoMenu); setCategories(demoCategories); setDemoMode(true); }
-      else { setCategories([{ id: "all", name: "Hepsi" }, ...(categoryResult.data || [])]); setMenu(itemResult.data || []); setDemoMode(false); }
+      try {
+        const query = Promise.all([
+          supabase.from("categories").select("*").eq("business_id", businessId).eq("is_active", true).order("sort_order", { ascending: true }),
+          supabase.from("menu_items").select("*").eq("business_id", businessId).eq("is_active", true).order("sort_order", { ascending: true }),
+        ]);
+        const timeout = new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 6000));
+        const [categoryResult, itemResult] = await Promise.race([query, timeout]);
+        if (categoryResult.error || itemResult.error) throw new Error("supabase-query-failed");
+        setCategories([{ id: "all", name: "Hepsi" }, ...(categoryResult.data || [])]); setMenu(itemResult.data || []); setDemoMode(false);
+      } catch (queryError) {
+        console.warn("Supabase menu loading failed:", queryError);
+        setError("Menü bağlantısı kurulamadı. Şimdilik örnek menüyü görüntülüyorsunuz.");
+        setMenu(demoMenu); setCategories(demoCategories); setDemoMode(true);
+      }
       setLoading(false);
     }
     loadMenu();
