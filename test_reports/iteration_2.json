@@ -1,0 +1,40 @@
+{
+  "summary": "Retested the public QR menu after the timeout/error-message fix. Demo fallback, table context, category filtering, cart quantity controls, disabled demo checkout, mobile overflow, and critical test IDs passed. Supabase-backed loading falls back in about 6 seconds with a Turkish message. Real order insertion remains unverified because no reachable test schema/data was available.",
+  "backend_issues": {
+    "critical": [
+      {
+        "endpoint": "/api/categories and /api/orders",
+        "issue": "Both business endpoints return 404; backend/server.py contains only scaffold root and status-check routes. The implemented product flow uses Supabase directly, so backend API persistence cannot be verified through this service.",
+        "priority": "HIGH"
+      }
+    ],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {
+        "flow": "Supabase order submission",
+        "issue": "Not executable in this environment because the business query falls back to demo mode and disables checkout. Code review also found no try/catch around order/order_items inserts, and an order can be orphaned if order_items insertion fails.",
+        "affected_selectors": ["[data-testid=confirm-order-button]", "[data-testid=order-success-screen]"]
+      }
+    ],
+    "design_issues": []
+  },
+  "test_report_links": ["/app/test_reports/iteration_2.json"],
+  "action_items": [
+    "Provide a reachable Supabase test business/schema and retest orders plus order_items persistence and success confirmation.",
+    "Handle rejected order/order_items requests in submitOrder and avoid leaving submitting stuck; consider compensating cleanup or transactional server-side insertion for partial writes."
+  ],
+  "critical_code_review_comments": [
+    "The FastAPI service is still a generic scaffold and does not implement the requested menu/order APIs; this is acceptable only if Supabase is the deliberate sole integration.",
+    "submitOrder has no exception handler for network/client rejections and can leave the UI in a submitting state; order creation is not atomic with order_items creation."
+  ],
+  "updated_files": ["/app/test_reports/iteration_2.json"],
+  "success_rate": {"backend": "100% smoke for reachable scaffold root; 0% business API coverage", "frontend": "100% executed UI regression flows"},
+  "seed_data_creation": "None. Only built-in demo fallback data was used.",
+  "retest_needed": true,
+  "should_call_test_agent_after_fix": true,
+  "context_for_next_testing_agent": "Public preview tested at root and ?b=demo-business&t=12 on mobile and desktop. Demo/cart/filter/quantity/overflow flows pass. Supabase fallback is now bounded and Turkish. Need a valid Supabase business/schema to test successful menu load and order success; also test rejected order_items behavior.",
+  "rca of the issue": "The prior slow fallback was fixed with a six-second Promise.race and a friendly static error. Remaining order risk is in App.js submitOrder: two sequential Supabase inserts are not wrapped in exception handling or a transaction, so network rejection or second-insert failure can leave an orphan order or stuck submitting state."
+}

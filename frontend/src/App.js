@@ -50,11 +50,21 @@ export default function App() {
   const changeQuantity = (id, delta) => setCart((current) => current.map((item) => item.id === id ? { ...item, quantity: item.quantity + delta } : item).filter((item) => item.quantity > 0));
   const submitOrder = async () => {
     if (!cart.length || !businessId || !tableId || demoMode) return; setSubmitting(true); setError("");
-    const { data: created, error: orderError } = await supabase.from("orders").insert({ business_id: businessId, table_id: tableId, status: "pending", total_amount: totalPrice }).select("id").single();
-    if (orderError) { setError(orderError.message); setSubmitting(false); return; }
-    const { error: itemError } = await supabase.from("order_items").insert(cart.map((item) => ({ order_id: created.id, menu_item_id: item.id, quantity: item.quantity, unit_price: item.price })));
-    if (itemError) { setError(itemError.message); setSubmitting(false); return; }
-    setOrder({ id: created.id }); setCart([]); setCartOpen(false); setSubmitting(false);
+    let created;
+    try {
+      const orderResult = await supabase.from("orders").insert({ business_id: businessId, table_id: tableId, status: "pending", total_amount: totalPrice }).select("id").single();
+      if (orderResult.error) throw orderResult.error;
+      created = orderResult.data;
+      const itemResult = await supabase.from("order_items").insert(cart.map((item) => ({ order_id: created.id, menu_item_id: item.id, quantity: item.quantity, unit_price: item.price })));
+      if (itemResult.error) {
+        await supabase.from("orders").delete().eq("id", created.id);
+        throw itemResult.error;
+      }
+      setOrder({ id: created.id }); setCart([]); setCartOpen(false);
+    } catch (submitError) {
+      console.warn("Supabase order submission failed:", submitError);
+      setError("Sipariş gönderilemedi. Lütfen bağlantınızı kontrol edip tekrar deneyin.");
+    } finally { setSubmitting(false); }
   };
 
   if (order) return <main className="success-screen" data-testid="order-success-screen"><div className="success-mark"><Check size={28} /></div><p className="eyebrow" data-testid="order-status-label">MUTFAĞA İLETİLDİ</p><h1 data-testid="order-success-title">Siparişiniz alındı</h1><p className="success-copy" data-testid="order-success-message">Ekibimiz siparişinizi hazırlamaya başladı.</p><div className="order-number" data-testid="order-number">#{String(order.id).slice(0, 8).toUpperCase()}</div><button className="primary-button" data-testid="new-order-button" onClick={() => setOrder(null)}>Yeni sipariş ver</button></main>;
