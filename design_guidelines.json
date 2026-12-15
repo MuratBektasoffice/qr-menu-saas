@@ -1,0 +1,65 @@
+{
+  "app_name": "QR Menu & Live Order System (Supabase Connected)",
+  "context": "Mobile-first digital menu and live ordering app for restaurants, cafes, and bars supporting multi-business table scanning via URL parameters (?b=business_id&t=table_id).",
+  "theme": {
+    "archetype": "ORGANIC & EARTHY / HOSPITALITY LUXURY",
+    "mode": "light (with dark accents)",
+    "colors": {
+      "primary": "#E05A47",
+      "primary_hover": "#C94836",
+      "background": "#FDFBF7",
+      "surface": "#FFFFFF",
+      "surface_muted": "#F4EFE6",
+      "text_main": "#2C221E",
+      "text_muted": "#7A6B65",
+      "border": "#E6DCD0",
+      "accent": "#2D6A4F",
+      "success": "#2D6A4F"
+    }
+  },
+  "typography": {
+    "font_family_heading": "Playfair Display, serif",
+    "font_family_body": "Plus Jakarta Sans, sans-serif",
+    "scale": {
+      "h1": "text-3xl sm:text-4xl font-bold tracking-tight",
+      "h2": "text-2xl sm:text-3xl font-semibold tracking-tight",
+      "h3": "text-xl font-medium",
+      "body": "text-base",
+      "small": "text-xs sm:text-sm"
+    }
+  },
+  "image_urls": [
+    {
+      "category": "burgers_and_mains",
+      "url": "https://images.unsplash.com/photo-1603893662172-99ed0cea2a08",
+      "description": "Gourmet burger with lettuce and tomato"
+    },
+    {
+      "category": "drinks_and_cocktails",
+      "url": "https://images.unsplash.com/photo-1551024709-8f23befc6f87",
+      "description": "Refreshing cocktail and drink menu items"
+    },
+    {
+      "category": "desserts_and_pastries",
+      "url": "https://images.unsplash.com/photo-1583338917451-face2751d8d5",
+      "description": "Delicious dessert pastry display"
+    }
+  ],
+  "key_functionalities": [
+    "URL query parameter extraction (?b=business_id&t=table_id) with fallback for demo mode",
+    "Active multi-business menu loading from Supabase (categories and menu_items tables)",
+    "Category navigation with smooth scrolling and filter badges",
+    "Product cards with high-res images, descriptions, dietary badges, and quick add buttons",
+    "Interactive product detail modal with custom notes and quantity selector",
+    "Dynamic bottom floating cart summary drawer with expandable full item list",
+    "Supabase order creation in orders table and insertion of order_items with table and business context",
+    "Live order confirmation screen with order number, status tracking ('Mutfağa İletildi'), and reset options"
+  ],
+  "instructions_to_main_agent": "Build a responsive mobile-first React application inside src/App.js (or modular components) that connects to Supabase using the provided credentials (URL: https://rctcelvuiirtmpgbumcf.supabase.co, Key: sb_publishable_7EBAlR7AeHQgzpQA2eC9AQ_wAkKy_8m). Provide a Supabase connection status indicator, URL parameter parser for ?b= and &t=, fallback mock data for instant preview if Supabase tables are empty, category filtering, a bottom sliding cart drawer, full checkout flow inserting into orders and order_items tables, and success modal with order number and kitchen status. Ensure all interactive elements have data-testid attributes.",
+  "UNIVERSAL GUIDELINES FOR MAIN AGENT": [
+    "Avoid generic AI slop: use warm culinary tones, elegant typography, generous spacing, and smooth animations.",
+    "Ensure all buttons and interactive elements include data-testid attributes.",
+    "Never use transparent backgrounds for overlays or sticky headers without backdrop blur.",
+    "Make mobile UX buttery smooth with a bottom sticky cart summary bar."
+  ]
+}
